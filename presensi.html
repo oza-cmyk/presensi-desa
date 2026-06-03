@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistem Presensi Desa - Ganti Password (Admin & Anggota)</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a2f24 0%, #196652 100%);
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle at 25% 40%, rgba(255,215,130,0.08) 1.8%, transparent 2.2%);
+            background-size: 34px 34px;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .desa-header {
+            background: rgba(255, 248, 235, 0.98);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 12px 25px -10px rgba(0,0,0,0.2);
+            border-left: 6px solid #f5a623;
+        }
+        .logo-area h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1a5f4b, #e67e22);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo-area p {
+            font-size: 0.75rem;
+            color: #5a7b6b;
+        }
+        .date-badge {
+            background: #eef4f0;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #2c5a48;
+            font-size: 0.85rem;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.35);
+            overflow: hidden;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 1rem;
+            padding: 1.8rem 1.8rem 0 1.8rem;
+            border-bottom: 2px solid #e9f0ec;
+        }
+        .role-btn {
+            flex: 1;
+            background: #f6faf7;
+            border: none;
+            padding: 1rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #3b6b58;
+        }
+        .role-btn.active {
+            background: white;
+            color: #d45a1c;
+            border-bottom: 3px solid #f5a623;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.02);
+        }
+        .auth-form-box {
+            padding: 2rem 2rem 2.2rem;
+        }
+        .form-card {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fefef9;
+            border-radius: 32px;
+            padding: 1.8rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+        }
+        .input-field {
+            margin-bottom: 1.2rem;
+        }
+        .input-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #2b5f4b;
+        }
+        .input-field input, .input-field textarea {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 60px;
+            border: 1.5px solid #ddeae3;
+            background: white;
+            font-size: 0.95rem;
+            transition: 0.2s;
+        }
+        .input-field textarea {
+            border-radius: 24px;
+            resize: vertical;
+        }
+        .btn-login {
+            background: #1f6e5a;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .btn-login:hover { background: #0f5543; transform: translateY(-1px);}
+        .btn-secondary {
+            background: #4c9f82;
+        }
+        .msg-area {
+            margin-top: 1rem;
+            padding: 8px 12px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .error-msg { background: #ffe2db; color: #bc4e2c; }
+        .success-msg { background: #dff3ea; color: #186d48; }
+        .info-note { text-align: center; font-size: 0.7rem; margin-top: 1rem; color: #7a9b8a; }
+
+        .admin-panel, .member-panel { padding: 1.5rem; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            background: #fafbf8;
+            padding: 1rem 1.5rem;
+            border-radius: 1.5rem;
+        }
+        .welcome-badge { display: flex; align-items: center; gap: 12px; }
+        .icon-circle { background: #f5a62320; width: 48px; height: 48px; border-radius: 60px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .logout-button { background: white; border: 1px solid #cf6f4a; padding: 8px 22px; border-radius: 40px; color: #cf6f4a; font-weight: 600; cursor: pointer; }
+        .table-wrapper { overflow-x: auto; background: white; border-radius: 1.5rem; padding: 0.2rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #2c6e5a; color: white; padding: 14px 10px; text-align: left; }
+        td { padding: 12px 10px; border-bottom: 1px solid #e2ede6; }
+        .status-badge { display: inline-block; padding: 4px 14px; border-radius: 30px; font-size: 0.7rem; font-weight: bold; }
+        .status-hadir { background: #c8f0df; color: #096b46; }
+        .status-izin { background: #ffecb3; color: #b45f1b; }
+        .status-belum { background: #ffe1c7; color: #bf6d1c; }
+        .btn-toggle { background: #f5a623; border: none; padding: 6px 14px; border-radius: 60px; font-weight: 600; cursor: pointer; color: #2b4a3b; margin-right: 6px; font-size: 0.75rem; }
+        .btn-view { background: #4c9f82; border: none; padding: 6px 14px; border-radius: 60px; font-weight: 600; cursor: pointer; color: white; margin-right: 6px; font-size: 0.75rem; }
+        .btn-delete { background: #eae4df; border: none; padding: 6px 12px; border-radius: 40px; cursor: pointer; }
+        .add-section { margin-top: 2rem; background: #f6faf6; padding: 1rem; border-radius: 1.5rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+        .add-section input { flex: 1; padding: 10px 15px; border-radius: 60px; border: 1px solid #ccddD4; }
+        .btn-add { background: #4c9f82; color: white; border: none; padding: 10px 24px; border-radius: 60px; font-weight: bold; cursor: pointer; }
+
+        /* Ganti Password Section */
+        .ganti-password-section {
+            background: linear-gradient(105deg, #f0f7f3, #e8f2ec);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+            border: 1px solid #cde0d7;
+        }
+        .ganti-password-section h4 {
+            margin-bottom: 1rem;
+            color: #2c6e5a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-card {
+            background: linear-gradient(105deg, #e8f5ee, #d4ede3);
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin-top: 15px;
+            border-left: 5px solid #f5a623;
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .izin-card {
+            background: linear-gradient(115deg, #fff7eb, #fffef5);
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin-top: 1rem;
+            border-left: 5px solid #f5a623;
+        }
+        .sickness-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .sickness-chip { background: #fef0e0; padding: 6px 14px; border-radius: 40px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; color: #b45f1b; }
+        .sickness-chip:hover { background: #f5a623; color: white; }
+        .verify-btn { background: #f5a623; border: none; padding: 14px 24px; border-radius: 60px; font-weight: bold; font-size: 1rem; width: 100%; cursor: pointer; margin-top: 1rem; }
+        .footer-text { font-size: 0.7rem; text-align: center; margin-top: 1.5rem; color: #6e9281; }
+        .empty-row td { text-align: center; color: #999; padding: 40px; }
+        @media (max-width: 700px) { .role-selector { flex-direction: column; } .add-section { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="desa-header">
+        <div class="logo-area">
+            <h1><i class="fas fa-key"></i> Presensi Desa</h1>
+            <p>Admin & Anggota · Dilengkapi Ganti Password</p>
+        </div>
+        <div class="date-badge"><i class="far fa-calendar-alt"></i> <span id="currentDateLabel">--</span></div>
+    </div>
+    <div class="main-card" id="dynamicApp"><div style="padding: 3rem; text-align: center;">Memuat sistem...</div></div>
+</div>
+
+<script>
+    // ======================== STORAGE ========================
+    const STORAGE_ADMINS = "desa_admins_secure_v2";
+    const STORAGE_ANGGOTA = "desa_anggota_secure_v2";
+    
+    let admins = [];
+    let anggotaList = [];
+    let currentRole = null;
+    let currentAdminObj = null;
+    let currentAnggotaObj = null;
+
+    function isAdminUsername(username) {
+        const lowerUsername = username.toLowerCase();
+        return lowerUsername === 'admin' || lowerUsername.includes('admin');
+    }
+
+    // Load Admin
+    function loadAdmins() {
+        const stored = localStorage.getItem(STORAGE_ADMINS);
+        if (stored) {
+            admins = JSON.parse(stored);
+        } else {
+            admins = [{ username: "admin", password: "admin123", fullName: "Administrator Desa" }];
+            saveAdmins();
+        }
+    }
+    function saveAdmins() { localStorage.setItem(STORAGE_ADMINS, JSON.stringify(admins)); }
+    
+    // Load Anggota - AWAL KOSONG
+    function loadAnggota() {
+        const stored = localStorage.getItem(STORAGE_ANGGOTA);
+        if (stored) {
+            anggotaList = JSON.parse(stored);
+        } else {
+            anggotaList = [];
+            saveAnggota();
+        }
+        anggotaList.forEach(a => {
+            if (!a.history) a.history = [];
+            if (!a.todayStatus) a.todayStatus = "belum";
+            if (!a.izinDesc) a.izinDesc = "";
+            if (!a.lastActionTime) a.lastActionTime = "";
+            if (!a.fullName) a.fullName = a.username;
+            if (!a.izinNotifikasi) a.izinNotifikasi = { dilihat: false, waktuDilihat: null, adminYangMelihat: null };
+        });
+        saveAnggota();
+    }
+    function saveAnggota() { localStorage.setItem(STORAGE_ANGGOTA, JSON.stringify(anggotaList)); }
+    
+    function resetDailyStatus() {
+        const today = new Date().toLocaleDateString('id-ID');
+        let changed = false;
+        anggotaList.forEach(angg => {
+            const hasToday = angg.history.some(h => h.date === today);
+            if (!hasToday) {
+                if (angg.todayStatus !== "belum") {
+                    angg.todayStatus = "belum";
+                    angg.izinDesc = "";
+                    angg.lastActionTime = "";
+                    changed = true;
+                }
+            }
+        });
+        if (changed) saveAnggota();
+    }
+    
+    // ==================== FUNGSI GANTI PASSWORD ====================
+    // Ganti password Anggota
+    function changeAnggotaPassword(username, oldPassword, newPassword, confirmPassword) {
+        const anggota = anggotaList.find(a => a.username === username);
+        if (!anggota) return { success: false, msg: "Akun tidak ditemukan!" };
+        if (anggota.password !== oldPassword) return { success: false, msg: "Password lama salah!" };
+        if (newPassword !== confirmPassword) return { success: false, msg: "Password baru dan konfirmasi tidak cocok!" };
+        if (newPassword.length < 3) return { success: false, msg: "Password minimal 3 karakter!" };
+        
+        anggota.password = newPassword;
+        saveAnggota();
+        
+        // Update session
+        if (currentAnggotaObj && currentAnggotaObj.username === username) {
+            currentAnggotaObj.password = newPassword;
+        }
+        return { success: true, msg: "✅ Password berhasil diubah! Silakan login kembali dengan password baru." };
+    }
+    
+    // Ganti password Admin
+    function changeAdminPassword(username, oldPassword, newPassword, confirmPassword) {
+        const admin = admins.find(a => a.username === username);
+        if (!admin) return { success: false, msg: "Akun admin tidak ditemukan!" };
+        if (admin.password !== oldPassword) return { success: false, msg: "Password lama salah!" };
+        if (newPassword !== confirmPassword) return { success: false, msg: "Password baru dan konfirmasi tidak cocok!" };
+        if (newPassword.length < 3) return { success: false, msg: "Password minimal 3 karakter!" };
+        
+        admin.password = newPassword;
+        saveAdmins();
+        
+        // Update session
+        if (currentAdminObj && currentAdminObj.username === username) {
+            currentAdminObj.password = newPassword;
+        }
+        return { success: true, msg: "✅ Password admin berhasil diubah! Silakan login kembali dengan password baru." };
+    }
+    
+    // ==================== ADMIN FUNCTIONS ====================
+    function registerAdmin(username, password, fullName, creatorAdminName = "") {
+        if (!username.trim() || !password.trim() || !fullName.trim()) 
+            return { success: false, msg: "Semua field harus diisi!" };
+        if (!currentAdminObj && creatorAdminName === "") {
+            return { success: false, msg: "Hanya admin yang sudah login yang dapat membuat akun admin baru!" };
+        }
+        if (!username.toLowerCase().includes('admin')) {
+            return { success: false, msg: "Username admin harus mengandung kata 'admin' (contoh: admin_sekolah)" };
+        }
+        if (admins.find(a => a.username === username)) 
+            return { success: false, msg: "Username admin sudah terdaftar." };
+        admins.push({ username: username.trim(), password: password.trim(), fullName: fullName.trim() });
+        saveAdmins();
+        return { success: true, msg: "Akun admin berhasil dibuat!" };
+    }
+    
+    function loginAdmin(username, password) {
+        const admin = admins.find(a => a.username === username && a.password === password);
+        if (admin) { 
+            currentRole = "admin"; 
+            currentAdminObj = admin; 
+            currentAnggotaObj = null; 
+            return true; 
+        }
+        return false;
+    }
+    
+    // ==================== ANGGOTA FUNCTIONS ====================
+    function registerAnggota(username, password, fullName) {
+        if (!username.trim() || !password.trim() || !fullName.trim()) 
+            return { success: false, msg: "Semua field harus diisi!" };
+        if (isAdminUsername(username)) {
+            return { success: false, msg: "❌ Username tidak boleh mengandung kata 'admin'!" };
+        }
+        if (anggotaList.find(a => a.username === username)) 
+            return { success: false, msg: "Username sudah terdaftar." };
+        const newAnggota = {
+            username: username.trim(),
+            password: password.trim(),
+            fullName: fullName.trim(),
+            todayStatus: "belum",
+            izinDesc: "",
+            lastActionTime: "",
+            history: [],
+            izinNotifikasi: { dilihat: false, waktuDilihat: null, adminYangMelihat: null }
+        };
+        anggotaList.push(newAnggota);
+        saveAnggota();
+        return { success: true, msg: "✅ Akun anggota berhasil dibuat! Silakan login." };
+    }
+    
+    function loginAnggota(username, password) {
+        if (isAdminUsername(username)) {
+            return { success: false, msg: "❌ Akses ditolak! Username ini adalah akun admin." };
+        }
+        const user = anggotaList.find(a => a.username === username && a.password === password);
+        if (user) { 
+            currentRole = "anggota"; 
+            currentAnggotaObj = user; 
+            currentAdminObj = null; 
+            return true; 
+        }
+        return false;
+    }
+    
+    function anggotaConfirm(status, izinDescription = "") {
+        if (!currentAnggotaObj) return { success: false, msg: "Sesi tidak valid" };
+        const today = new Date().toLocaleDateString('id-ID');
+        if (currentAnggotaObj.todayStatus !== "belum") 
+            return { success: false, msg: "Anda sudah melakukan konfirmasi hari ini." };
+        if (status === "izin" && !izinDescription.trim()) 
+            return { success: false, msg: "⚠️ Deskripsi izin wajib diisi!" };
+        const nowTime = new Date().toLocaleString();
+        currentAnggotaObj.todayStatus = status;
+        currentAnggotaObj.izinDesc = status === "izin" ? izinDescription.trim() : "";
+        currentAnggotaObj.lastActionTime = nowTime;
+        currentAnggotaObj.izinNotifikasi = { dilihat: false, waktuDilihat: null, adminYangMelihat: null };
+        currentAnggotaObj.history.push({ date: today, status: status, time: nowTime, desc: status === "izin" ? izinDescription.trim() : "" });
+        const idx = anggotaList.findIndex(a => a.username === currentAnggotaObj.username);
+        if (idx !== -1) { anggotaList[idx] = currentAnggotaObj; saveAnggota(); }
+        return { success: true, msg: `✅ Konfirmasi ${status === "hadir" ? "HADIR" : "IZIN"} berhasil.` };
+    }
+    
+    // ==================== ADMIN ACTIONS ON ANGGOTA ====================
+    function adminMarkIzinSeen(username, adminName) {
+        const anggota = anggotaList.find(a => a.username === username);
+        if (!anggota) return false;
+        if (anggota.todayStatus === "izin" && !anggota.izinNotifikasi.dilihat) {
+            anggota.izinNotifikasi.dilihat = true;
+            anggota.izinNotifikasi.waktuDilihat = new Date().toLocaleString();
+            anggota.izinNotifikasi.adminYangMelihat = adminName;
+            saveAnggota();
+            return true;
+        }
+        return false;
+    }
+    
+    function adminSetStatus(username, newStatus, izinDesc = "", adminName = "") {
+        const anggota = anggotaList.find(a => a.username === username);
+        if (!anggota) return false;
+        const today = new Date().toLocaleDateString('id-ID');
+        if (newStatus === "izin" && !izinDesc.trim()) return false;
+        if (anggota.todayStatus === "izin" && !anggota.izinNotifikasi.dilihat && adminName) {
+            anggota.izinNotifikasi.dilihat = true;
+            anggota.izinNotifikasi.waktuDilihat = new Date().toLocaleString();
+            anggota.izinNotifikasi.adminYangMelihat = adminName;
+        }
+        anggota.todayStatus = newStatus;
+        anggota.izinDesc = newStatus === "izin" ? izinDesc : "";
+        anggota.lastActionTime = new Date().toLocaleString();
+        const existingHistory = anggota.history.find(h => h.date === today);
+        if (existingHistory) { 
+            existingHistory.status = newStatus; 
+            existingHistory.time = anggota.lastActionTime; 
+            existingHistory.desc = newStatus === "izin" ? izinDesc : ""; 
+        } else { 
+            anggota.history.push({ date: today, status: newStatus, time: anggota.lastActionTime, desc: newStatus === "izin" ? izinDesc : "" }); 
+        }
+        saveAnggota();
+        return true;
+    }
+    
+    function adminAddAnggota(username, password, fullName) {
+        if (!username.trim() || !password.trim() || !fullName.trim()) return false;
+        if (isAdminUsername(username)) { alert("Tidak boleh membuat anggota dengan username mengandung 'admin'"); return false; }
+        if (anggotaList.find(a => a.username === username)) return false;
+        anggotaList.push({ username, password, fullName, todayStatus: "belum", izinDesc: "", lastActionTime: "", history: [], izinNotifikasi: { dilihat: false, waktuDilihat: null, adminYangMelihat: null } });
+        saveAnggota();
+        return true;
+    }
+    
+    function adminDeleteAnggota(username) { 
+        const idx = anggotaList.findIndex(a => a.username === username); 
+        if (idx !== -1) { anggotaList.splice(idx,1); saveAnggota(); return true; } 
+        return false; 
+    }
+    
+    function logout() { 
+        currentRole = null; 
+        currentAdminObj = null; 
+        currentAnggotaObj = null; 
+        renderApp(); 
+    }
+    
+    function escapeHtml(str) { 
+        if(!str) return ""; 
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); 
+    }
+    
+    // ==================== RENDER UTAMA ====================
+    function renderApp() {
+        const container = document.getElementById("dynamicApp");
+        if (!container) return;
+        const now = new Date();
+        const dateSpan = document.getElementById("currentDateLabel");
+        if (dateSpan) dateSpan.innerText = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        
+        if (currentRole === null) {
+            container.innerHTML = `
+                <div class="role-selector">
+                    <button class="role-btn" data-role="admin"><i class="fas fa-user-shield"></i> Login Admin</button>
+                    <button class="role-btn active" data-role="anggota"><i class="fas fa-user-friends"></i> Login Anggota</button>
+                </div>
+                <div class="auth-form-box" id="dynamicAuthBox"></div>
+            `;
+            const adminBtn = container.querySelector('[data-role="admin"]');
+            const anggotaBtn = container.querySelector('[data-role="anggota"]');
+            const authBox = document.getElementById("dynamicAuthBox");
+            let activeRole = "anggota";
+            
+            function renderAuthForm() {
+                if (activeRole === "admin") {
+                    authBox.innerHTML = `<div class="form-card"><div style="margin-bottom:1rem; font-weight:600; color:#d45a1c;"><i class="fas fa-shield-alt"></i> Area Khusus Admin</div><div class="input-field"><label>Username Admin</label><input type="text" id="adminUser" placeholder="admin"></div><div class="input-field"><label>Password</label><input type="password" id="adminPass"></div><button id="adminLoginBtn" class="btn-login">Masuk sebagai Admin</button><div id="adminMsg" class="msg-area"></div><div class="info-note">🔐 Admin default: <strong>admin / admin123</strong></div></div>`;
+                    document.getElementById("adminLoginBtn")?.addEventListener("click", () => { 
+                        const u = document.getElementById("adminUser").value; 
+                        const p = document.getElementById("adminPass").value; 
+                        if(loginAdmin(u,p)){ 
+                            document.getElementById("adminMsg").innerHTML = '<span class="success-msg">✅ Login admin berhasil!</span>'; 
+                            setTimeout(renderApp, 500); 
+                        } else { 
+                            document.getElementById("adminMsg").innerHTML = '<span class="error-msg">❌ Username atau password admin salah!</span>'; 
+                        } 
+                    });
+                } else {
+                    authBox.innerHTML = `<div class="form-card"><div style="margin-bottom:1rem; font-weight:600;"><i class="fas fa-users"></i> Area Anggota Desa</div><div class="input-field"><label>Username</label><input type="text" id="anggotaLoginUser" placeholder="username anggota"></div><div class="input-field"><label>Password</label><input type="password" id="anggotaLoginPass"></div><button id="anggotaLoginBtn" class="btn-login">Masuk sebagai Anggota</button><div id="anggotaLoginMsg" class="msg-area"></div><hr style="margin: 1.2rem 0;"><div style="font-weight:600;">📝 Daftar Anggota Baru</div><div class="input-field"><label>Nama Lengkap</label><input type="text" id="regFullname"></div><div class="input-field"><label>Username Baru</label><input type="text" id="regUsername" placeholder="tidak boleh mengandung 'admin'"></div><div class="input-field"><label>Password</label><input type="password" id="regPassword"></div><button id="registerBtn" class="btn-login btn-secondary">Buat Akun Anggota</button><div id="regMsgArea" class="msg-area"></div></div>`;
+                    document.getElementById("anggotaLoginBtn")?.addEventListener("click", () => { 
+                        const u = document.getElementById("anggotaLoginUser").value; 
+                        const p = document.getElementById("anggotaLoginPass").value; 
+                        if(loginAnggota(u,p)){ 
+                            document.getElementById("anggotaLoginMsg").innerHTML = '<span class="success-msg">✅ Login berhasil!</span>'; 
+                            setTimeout(renderApp, 600); 
+                        } else { 
+                            document.getElementById("anggotaLoginMsg").innerHTML = '<span class="error-msg">❌ Username/password salah atau akun admin!</span>'; 
+                        } 
+                    });
+                    document.getElementById("registerBtn")?.addEventListener("click", () => { 
+                        const full = document.getElementById("regFullname").value; 
+                        const uname = document.getElementById("regUsername").value; 
+                        const pwd = document.getElementById("regPassword").value; 
+                        const res = registerAnggota(uname, pwd, full); 
+                        const msgDiv = document.getElementById("regMsgArea"); 
+                        msgDiv.innerHTML = res.success ? `<span class="success-msg">${res.msg}</span>` : `<span class="error-msg">${res.msg}</span>`;
+                        if(res.success){ document.getElementById("regFullname").value = ""; document.getElementById("regUsername").value = ""; document.getElementById("regPassword").value = ""; }
+                    });
+                }
+            }
+            function setActive(role) { 
+                activeRole = role; 
+                if(role === "admin"){ adminBtn.classList.add("active"); anggotaBtn.classList.remove("active"); } 
+                else { anggotaBtn.classList.add("active"); adminBtn.classList.remove("active"); } 
+                renderAuthForm(); 
+            }
+            adminBtn.onclick = () => setActive("admin"); 
+            anggotaBtn.onclick = () => setActive("anggota"); 
+            setActive("anggota");
+        }
+        else if (currentRole === "admin") {
+            resetDailyStatus();
+            const allAnggota = [...anggotaList];
+            container.innerHTML = `
+                <div class="admin-panel">
+                    <div class="panel-header">
+                        <div class="welcome-badge"><div class="icon-circle"><i class="fas fa-crown"></i></div><div><strong>${escapeHtml(currentAdminObj.fullName)}</strong><br><span>Administrator Desa</span></div></div>
+                        <button id="adminLogoutBtn" class="logout-button"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                    </div>
+                    <div class="table-wrapper"><table><thead><tr><th>No</th><th>Nama</th><th>Username</th><th>Status</th><th>Keterangan Izin</th><th>Waktu</th><th>Notifikasi</th><th>Aksi</th></tr></thead><tbody id="adminTableBody"></tbody></table></div>
+                    <div class="add-section"><input type="text" id="newAnggotaFullname" placeholder="Nama Anggota"><input type="text" id="newAnggotaUsername" placeholder="Username"><input type="password" id="newAnggotaPassword" placeholder="Password"><button id="adminAddAnggotaBtn" class="btn-add">+ Tambah Anggota</button></div>
+                    
+                    <!-- FITUR GANTI PASSWORD ADMIN -->
+                    <div class="ganti-password-section">
+                        <h4><i class="fas fa-key"></i> 🔒 Ganti Password Admin (untuk akun Anda)</h4>
+                        <div class="input-field"><input type="password" id="adminOldPass" placeholder="Password Lama"></div>
+                        <div class="input-field"><input type="password" id="adminNewPass" placeholder="Password Baru (min 3 karakter)"></div>
+                        <div class="input-field"><input type="password" id="adminConfirmPass" placeholder="Konfirmasi Password Baru"></div>
+                        <button id="changeAdminPassBtn" class="btn-login" style="background:#f5a623;">Ganti Password Saya</button>
+                        <div id="adminPassMsg" class="msg-area"></div>
+                    </div>
+                    <div class="footer-text">🔔 Admin bisa mengelola anggota dan mengganti password sendiri.</div>
+                </div>
+            `;
+            const tbody = document.getElementById("adminTableBody");
+            function renderAdminTable() {
+                if (allAnggota.length === 0) { tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Belum ada anggota. Tambahkan anggota.</td></tr>`; return; }
+                tbody.innerHTML = allAnggota.map((a, idx) => {
+                    const isIzin = a.todayStatus === "izin";
+                    const notifStatus = a.izinNotifikasi?.dilihat ? `✅ Dilihat` : (isIzin ? "⏳ Belum" : "-");
+                    return `<tr><td>${idx+1}</td><td><strong>${escapeHtml(a.fullName)}</strong></td><td>${escapeHtml(a.username)}</td>
+                    <td><span class="status-badge ${a.todayStatus==='hadir'?'status-hadir':(a.todayStatus==='izin'?'status-izin':'status-belum')}">${a.todayStatus==='hadir'?'HADIR':(a.todayStatus==='izin'?'IZIN':'BELUM')}</span></td>
+                    <td>${a.todayStatus==='izin'?escapeHtml(a.izinDesc):'-'}</td><td>${a.lastActionTime||'-'}</td>
+                    <td>${notifStatus}</td>
+                    <td><button class="btn-toggle" data-username="${a.username}" data-status="hadir">✔ Hadir</button>
+                    <button class="btn-toggle" data-username="${a.username}" data-status="izin">📝 Izin</button>
+                    ${isIzin && !a.izinNotifikasi?.dilihat ? `<button class="btn-view" data-username="${a.username}">🔔 Tandai</button>` : ''}
+                    <button class="btn-delete" data-username="${a.username}">🗑️</button></td></tr>`;
+                }).join('');
+                document.querySelectorAll(".btn-toggle").forEach(btn => { btn.addEventListener("click", () => { let desc = null; if(btn.getAttribute("data-status") === "izin") { desc = prompt("Deskripsi izin:", ""); if(!desc?.trim()) { alert("Deskripsi wajib!"); return; } } adminSetStatus(btn.getAttribute("data-username"), btn.getAttribute("data-status"), desc || "", currentAdminObj.fullName); renderApp(); }); });
+                document.querySelectorAll(".btn-view").forEach(btn => { btn.addEventListener("click", () => { adminMarkIzinSeen(btn.getAttribute("data-username"), currentAdminObj.fullName); renderApp(); }); });
+                document.querySelectorAll(".btn-delete").forEach(btn => { btn.addEventListener("click", () => { if(confirm("Hapus anggota?")) adminDeleteAnggota(btn.getAttribute("data-username")); renderApp(); }); });
+            }
+            renderAdminTable();
+            document.getElementById("adminLogoutBtn").onclick = logout;
+            document.getElementById("adminAddAnggotaBtn").onclick = () => { const full=document.getElementById("newAnggotaFullname").value, uname=document.getElementById("newAnggotaUsername").value, pass=document.getElementById("newAnggotaPassword").value; if(adminAddAnggota(uname,pass,full)) renderApp(); else alert("Gagal!"); };
+            
+            // Ganti password admin
+            document.getElementById("changeAdminPassBtn").onclick = () => {
+                const oldPass = document.getElementById("adminOldPass").value;
+                const newPass = document.getElementById("adminNewPass").value;
+                const confirmPass = document.getElementById("adminConfirmPass").value;
+                const result = changeAdminPassword(currentAdminObj.username, oldPass, newPass, confirmPass);
+                const msgDiv = document.getElementById("adminPassMsg");
+                if(result.success) {
+                    msgDiv.innerHTML = `<span class="success-msg">${result.msg}</span>`;
+                    setTimeout(() => logout(), 2000);
+                } else {
+                    msgDiv.innerHTML = `<span class="error-msg">${result.msg}</span>`;
+                }
+            };
+        }
+        else if (currentRole === "anggota" && currentAnggotaObj) {
+            resetDailyStatus();
+            const fresh = anggotaList.find(a => a.username === currentAnggotaObj.username);
+            if (fresh) currentAnggotaObj = fresh;
+            const sudahConfirm = currentAnggotaObj.todayStatus !== "belum";
+            const currentStatus = currentAnggotaObj.todayStatus;
+            const notif = currentAnggotaObj.izinNotifikasi;
+            const showNotif = (currentStatus === "izin" && notif?.dilihat === true);
+            const allAnggota = [...anggotaList];
+            container.innerHTML = `
+                <div class="member-panel">
+                    <div class="panel-header">
+                        <div class="welcome-badge"><div class="icon-circle"><i class="fas fa-user-check"></i></div><div><strong>${escapeHtml(currentAnggotaObj.fullName)}</strong><br><span>Anggota Desa</span></div></div>
+                        <button id="memberLogoutBtn" class="logout-button">Keluar</button>
+                    </div>
+                    <div class="presence-card">
+                        <div style="display:flex; justify-content:space-between;"><span><i class="fas fa-calendar-day"></i> Hari ini: ${new Date().toLocaleDateString('id-ID')}</span><span class="status-badge ${currentStatus === 'hadir' ? 'status-hadir' : (currentStatus === 'izin' ? 'status-izin' : 'status-belum')}">${currentStatus === 'hadir' ? '✅ Hadir' : (currentStatus === 'izin' ? '📋 Izin' : '⏳ Belum')}</span></div>
+                        ${!sudahConfirm ? `<div class="radio-group"><label><input type="radio" name="presensiOption" value="hadir" checked> Hadir</label><label><input type="radio" name="presensiOption" value="izin"> Izin (wajib deskripsi)</label></div>
+                        <div id="izinDynamicArea" style="display:none;"><div class="izin-card"><textarea id="izinDescription" rows="3" placeholder="Deskripsi alasan izin..."></textarea><div class="sickness-quick"><span class="sickness-chip" data-quick="🤒 Sakit demam">🤒 Sakit</span><span class="sickness-chip" data-quick="🏥 Rawat inap">🏥 Rawat inap</span><span class="sickness-chip" data-quick="👨‍👩‍👧 Keperluan keluarga">👨‍👩‍👧 Keluarga</span></div></div></div>
+                        <button id="confirmPresensiBtn" class="verify-btn">Kirim Konfirmasi</button>` : `<div class="success-msg" style="margin:1rem 0; padding:1rem;">✅ Sudah dikonfirmasi: ${currentStatus === 'hadir' ? 'HADIR' : 'IZIN'}${currentStatus === 'izin' ? `<br>📝 ${escapeHtml(currentAnggotaObj.izinDesc)}` : ''}<br>⏱️ ${currentAnggotaObj.lastActionTime}</div>`}
+                        ${showNotif ? `<div class="notification-card"><i class="fas fa-bell"></i> ✅ Izin telah dilihat oleh Admin ${escapeHtml(notif.adminYangMelihat)} pada ${notif.waktuDilihat}</div>` : (currentStatus === "izin" && !sudahConfirm ? `<div class="notification-card">⏳ Izin akan diproses admin...</div>` : '')}
+                    </div>
+                    <div><h4>📋 Rekap Anggota Hari Ini</h4><div class="table-wrapper"> <table> <thead> <tr><th>No</th><th>Nama</th><th>Status</th><th>Keterangan</th><th>Waktu</th></tr> </thead> <tbody> ${allAnggota.length===0?'<tr><td colspan="5">Belum ada anggota</td></tr>':allAnggota.map((a,idx)=>`<tr><td>${idx+1}</td><td>${escapeHtml(a.fullName)}</td><td><span class="status-badge ${a.todayStatus==='hadir'?'status-hadir':(a.todayStatus==='izin'?'status-izin':'status-belum')}">${a.todayStatus==='hadir'?'Hadir':(a.todayStatus==='izin'?'Izin':'Belum')}</span></td><td>${a.todayStatus==='izin'?escapeHtml(a.izinDesc):'-'}</td><td>${a.lastActionTime||'-'}</td></tr>`).join('')} </tbody> </table> </div></div>
+                    
+                    <!-- FITUR GANTI PASSWORD ANGGOTA -->
+                    <div class="ganti-password-section">
+                        <h4><i class="fas fa-key"></i> 🔒 Ganti Password Akun Anda</h4>
+                        <div class="input-field"><input type="password" id="anggotaOldPass" placeholder="Password Lama"></div>
+                        <div class="input-field"><input type="password" id="anggotaNewPass" placeholder="Password Baru (min 3 karakter)"></div>
+                        <div class="input-field"><input type="password" id="anggotaConfirmPass" placeholder="Konfirmasi Password Baru"></div>
+                        <button id="changeAnggotaPassBtn" class="btn-login" style="background:#4c9f82;">Ganti Password Saya</button>
+                        <div id="anggotaPassMsg" class="msg-area"></div>
+                    </div>
+                    <div class="footer-text">🔐 Anggota bisa mengganti password sendiri tanpa kehilangan riwayat.</div>
+                </div>
+            `;
+            const radioHadir = container.querySelector('input[value="hadir"]'), radioIzin = container.querySelector('input[value="izin"]'), izinArea = document.getElementById("izinDynamicArea");
+            if(radioIzin) radioIzin.addEventListener("change",()=>{ if(radioIzin.checked) izinArea.style.display="block"; });
+            if(radioHadir) radioHadir.addEventListener("change",()=>{ if(radioHadir.checked) izinArea.style.display="none"; });
+            document.querySelectorAll('.sickness-chip').forEach(chip=>{ chip.addEventListener("click",()=>{ const ta=document.getElementById("izinDescription"); if(ta) ta.value=chip.getAttribute("data-quick"); }); });
+            document.getElementById("confirmPresensiBtn")?.addEventListener("click",()=>{ const selected=document.querySelector('input[name="presensiOption"]:checked'); if(!selected) return; const statusVal=selected.value; let izinText=""; if(statusVal==="izin"){ izinText=document.getElementById("izinDescription")?.value||""; if(!izinText.trim()){ alert("Deskripsi izin wajib!"); return; } } const res=anggotaConfirm(statusVal, izinText); if(res.success) renderApp(); else alert(res.msg); });
+            document.getElementById("memberLogoutBtn").onclick = logout;
+            
+            // Ganti password anggota
+            document.getElementById("changeAnggotaPassBtn").onclick = () => {
+                const oldPass = document.getElementById("anggotaOldPass").value;
+                const newPass = document.getElementById("anggotaNewPass").value;
+                const confirmPass = document.getElementById("anggotaConfirmPass").value;
+                const result = changeAnggotaPassword(currentAnggotaObj.username, oldPass, newPass, confirmPass);
+                const msgDiv = document.getElementById("anggotaPassMsg");
+                if(result.success) {
+                    msgDiv.innerHTML = `<span class="success-msg">${result.msg}</span>`;
+                    setTimeout(() => logout(), 2000);
+                } else {
+                    msgDiv.innerHTML = `<span class="error-msg">${result.msg}</span>`;
+                }
+            };
+        }
+    }
+    
+    loadAdmins();
+    loadAnggota();
+    resetDailyStatus();
+    renderApp();
+    setInterval(() => { resetDailyStatus(); if(currentRole !== null) renderApp(); const ds = document.getElementById("currentDateLabel"); if(ds) ds.innerText = new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }, 30000);
+</script>
+</body>
+</html>
